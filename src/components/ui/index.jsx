@@ -135,26 +135,60 @@ export const Card = ({ className, children, ...p }) => (
 );
 
 // ---------------------------------------------------------------- Overlays
-function useEscape(open, onClose) {
+/**
+ * Overlay behaviour shared by Modal and Drawer:
+ * - only the top-most overlay reacts to Escape (stacked dialogs close one at a time)
+ * - Tab / Shift+Tab focus is trapped inside the overlay
+ * - focus moves into the overlay on open and returns to the opener on close
+ * - body scroll is locked while any overlay is open
+ */
+const overlayStack = [];
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function useOverlay(open, onClose, panelRef) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => e.key === "Escape" && onClose?.();
+    const token = {};
+    overlayStack.push(token);
+    const opener = document.activeElement;
+    const panel = panelRef.current;
+    (panel?.querySelector("[autofocus]") || panel)?.focus();
+    const onKey = (e) => {
+      if (overlayStack.at(-1) !== token) return;
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        closeRef.current?.();
+      } else if (e.key === "Tab" && panel) {
+        const items = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+        if (!items.length) return e.preventDefault();
+        const first = items[0];
+        const last = items.at(-1);
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      overlayStack.splice(overlayStack.indexOf(token), 1);
+      if (!overlayStack.length) document.body.style.overflow = prev;
+      if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
     };
-  }, [open, onClose]);
+  }, [open, panelRef]);
 }
 
 export function Modal({ open, onClose, title, children, footer, size = "md" }) {
-  useEscape(open, onClose);
   const ref = useRef(null);
-  useEffect(() => {
-    if (open) ref.current?.focus();
-  }, [open]);
+  useOverlay(open, onClose, ref);
   if (!open) return null;
   const width = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl" }[size];
   return (
@@ -172,11 +206,12 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }) {
 }
 
 export function Drawer({ open, onClose, title, side = "left", children }) {
-  useEscape(open, onClose);
+  const ref = useRef(null);
+  useOverlay(open, onClose, ref);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[70] bg-black/50" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <aside role="dialog" aria-modal="true" aria-label={title} className={cn("absolute top-0 flex h-full w-[85vw] max-w-sm flex-col bg-white shadow-xl", side === "left" ? "left-0" : "right-0")}>
+      <aside ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("absolute top-0 flex h-full w-[85vw] max-w-sm flex-col bg-white shadow-xl", side === "left" ? "left-0" : "right-0")}>
         <div className="flex items-center justify-between border-b px-4 py-3">
           <h2 className="font-semibold">{title}</h2>
           <IconButton label="Close" onClick={onClose}><FiX className="h-5 w-5" /></IconButton>

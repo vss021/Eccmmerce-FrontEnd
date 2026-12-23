@@ -21,11 +21,14 @@ export function RequireRole({ roles, children }) {
   return children ?? <Outlet />;
 }
 
+/** Only same-origin relative paths are allowed as post-login redirects (prevents open redirects). */
+export const safeNext = (next) => (typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/");
+
 /** For sign-in / sign-up pages: bounce signed-in users to ?next or home. */
 export function GuestOnly({ children }) {
   const { user, ready } = useAuth();
   const params = new URLSearchParams(useLocation().search);
   if (!ready) return <PageLoader />;
-  if (user) return <Navigate to={params.get("next") || "/"} replace />;
+  if (user) return <Navigate to={safeNext(params.get("next"))} replace />;
   return children ?? <Outlet />;
 }
