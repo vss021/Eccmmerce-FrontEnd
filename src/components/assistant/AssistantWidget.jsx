@@ -71,7 +71,9 @@ export default function AssistantWidget() {
   const listRef = useRef(null);
   const launcherRef = useRef(null);
 
-  useEffect(() => save(messages), [messages]);
+  useEffect(() => {
+    save(messages);
+  }, [messages]);
 
   useEffect(() => {
     if (!open) return;

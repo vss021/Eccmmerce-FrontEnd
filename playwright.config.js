@@ -23,7 +23,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], ...(browser === "chromium" ? {} : { channel: browser }) } },
+    { name: "desktop", testIgnore: /mobile\.spec/, use: { ...devices["Desktop Chrome"], ...(browser === "chromium" ? {} : { channel: browser }) } },
     { name: "mobile", use: { ...devices["Pixel 7"], ...(browser === "chromium" ? {} : { channel: browser }) }, testMatch: /mobile\.spec/ },
   ],
   webServer: {

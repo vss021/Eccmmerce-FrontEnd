@@ -535,7 +535,9 @@ export default function DashboardLayout({ area = "seller" }) {
   const storeLink = !isAdminArea && profileQ.data?.slug && approved ? `/store/${profileQ.data.slug}` : "/";
 
   // close the mobile drawer on navigation
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   let content = <Outlet />;
   if (gateSeller && profileQ.isLoading) content = <PageLoader />;

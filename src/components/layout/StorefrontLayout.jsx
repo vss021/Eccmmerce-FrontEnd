@@ -40,7 +40,9 @@ function CookieConsent() {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0); // braces matter: Chromium returns a Promise from scrollTo
+  }, [pathname]);
   return null;
 }
 
