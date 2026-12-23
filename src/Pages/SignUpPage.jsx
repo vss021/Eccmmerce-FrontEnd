@@ -1,11 +1,60 @@
-import React, { useState } from "react";
+import  React, { useEffect, useState } from "react";
+
+import { useSelector, useDispatch } from "react-redux";
+
+import { submitUserSignUp, clearAllSignUpErrors } from "../store/features/auth/signupSlice.js";
+import { toast } from "react-toastify";
 import { FcGoogle } from "react-icons/fc";
 import { BiShow, BiHide } from "react-icons/bi";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const SignUpPage = () => {
+  const dispatch = useDispatch();
+  const navigateTo = useNavigate();
   const [showPass, setShowPass] = useState(false);
 
+  const [user, setUser] = useState({
+    fullName : "",
+    phoneNumber: 0,
+    email : "",
+    password : "",
+  });
+
+  const handleUserData = (e) => {
+    setUser({
+      ...user,
+      [e.target.name] : e.target.value
+    })
+  }
+
+  const submitData = (e) => {
+  e.preventDefault();
+
+  if (!user.fullName || !user.email || !user.password) {
+    toast.error("Please fill all required fields");
+    return;
+  }
+
+  dispatch(submitUserSignUp(user));
+};
+
+
+
+  const {loading, error, message} = useSelector((state)=> state.signup);
+  
+  useEffect(() => {
+    if(error){
+      toast.error(error);
+      dispatch(clearAllSignUpErrors());
+    }
+    else if(message){
+      toast.success(message);
+      navigateTo("/sign-in")
+    }
+  },[error, message, dispatch, navigateTo]);
+  // console.log(user);
+
+  
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
       <div className="max-w-md w-full bg-white shadow-lg rounded-xl p-8 space-y-6">
@@ -18,8 +67,10 @@ const SignUpPage = () => {
             <input
               type="name"
               placeholder="Full Name"
+              name = "fullName"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 outline-none"
               required
+              onChange={e => handleUserData(e)}
               aria-label="Full Name"
             />
           </div>
@@ -30,6 +81,8 @@ const SignUpPage = () => {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 outline-none"
               required
               aria-label="Email Address"
+              name="email"
+              onChange={e => handleUserData(e)}
             />
           </div>
 
@@ -41,6 +94,8 @@ const SignUpPage = () => {
               aria-label="Phone Number"
               minLength={10}
               required
+              name="phoneNumber"
+              onChange={e => handleUserData(e)}
             />
           </div>
 
@@ -51,6 +106,9 @@ const SignUpPage = () => {
               className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 outline-none"
               required
               aria-label="Password"
+              name="password"
+              onChange={e => handleUserData(e)}
+              
             />
 
             <button
@@ -74,9 +132,11 @@ const SignUpPage = () => {
 
           <button
             type="submit"
+            
+            onClick={(e) => submitData(e)}
             className="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition"
           >
-            Sign Up
+            {loading ? "Signing up..." : "Sign Up"}
           </button>
         </form>
 
@@ -85,7 +145,7 @@ const SignUpPage = () => {
         </div>
 
         <button
-          type="button"
+          type="su"
           className="w-full flex items-center justify-center border border-gray-300 py-2 rounded-lg hover:bg-gray-100 transition"
         >
           <FcGoogle className="text-xl mr-2" />

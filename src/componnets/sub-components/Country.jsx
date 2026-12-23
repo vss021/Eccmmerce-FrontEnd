@@ -35,7 +35,7 @@ const Country = ({ onSelect }) => {
         name="searchCountry"
         id="searchCountry"
         value={searchCountry}
-        className="p-2 m-3 rounded-md cursor-pointer text-sm font-extralight outline-none border border-gray-400 bg-gray-200 w-full"
+        className="p-2 m-3 rounded-md cursor-pointer text-sm font-extralight outline-none border border-gray-400 bg-gray-200 w-[85%]"
       />
 
       <ul className="h-72 overflow-y-auto py-2">
