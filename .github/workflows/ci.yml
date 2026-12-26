@@ -1,0 +1,77 @@
+name: Web CI
+
+on:
+  push:
+    branches: [main, "upgrade/**"]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  # End-to-end tests need the API repository checked out next to this one.
+  # Set the repository variable API_REPO (e.g. "owner/Ecommerce-Back-End") to enable.
+  e2e:
+    needs: build
+    if: vars.API_REPO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.API_REPO }}
+          path: api
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm ci --prefix api
+      - run: npx playwright install --with-deps chromium
+      - name: Seed & start API
+        working-directory: api
+        env:
+          NODE_ENV: development
+          MONGO_URI: mongodb://127.0.0.1:27017/shopsphere_e2e
+          JWT_ACCESS_SECRET: e2e-secret-e2e-secret-e2e-secret-e2e-secret
+          PAYMENT_PROVIDER: mock
+          RATE_LIMIT_DISABLED: "true"
+          PORT: 4100
+        run: |
+          node scripts/seed.js --reset
+          nohup node src/server.js > api.log 2>&1 &
+          npx wait-on -t 60000 http://localhost:4100/readyz
+      - run: npm run test:e2e
+        env:
+          VITE_PROXY_TARGET: http://localhost:4100
+          E2E_BROWSER: chromium
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
