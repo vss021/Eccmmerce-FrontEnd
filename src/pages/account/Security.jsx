@@ -13,7 +13,7 @@ import { baseApi, downloadFile, errMsg, fieldErrors } from "../../api/base.js";
 import { useAuth } from "../../features/hooks.js";
 import { dateTime, timeAgo } from "../../lib/format.js";
 import Seo from "../../lib/seo.jsx";
-import { PasswordInput, PasswordStrength, passwordRule } from "../checkout/fields.jsx";
+import { PasswordInput, PasswordStrength, passwordRule } from "../../components/ui/fields.jsx";
 
 /** Rough, dependency-free user-agent description. */
 function describeDevice(ua = "") {

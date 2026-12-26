@@ -9,7 +9,7 @@ import { Button, Field } from "../../components/ui/index.jsx";
 import { useResetPasswordMutation } from "../../api/auth.js";
 import { errMsg, fieldErrors } from "../../api/base.js";
 import Seo from "../../lib/seo.jsx";
-import { Alert, PasswordInput, PasswordStrength, passwordRule } from "../checkout/fields.jsx";
+import { Alert, PasswordInput, PasswordStrength, passwordRule } from "../../components/ui/fields.jsx";
 
 const schema = z
   .object({ password: passwordRule, confirmPassword: z.string().min(1, "Confirm your new password") })

@@ -7,7 +7,8 @@ import { Button, Checkbox, Field, Input } from "../../components/ui/index.jsx";
 import { useSignupMutation } from "../../api/auth.js";
 import { errMsg, fieldErrors } from "../../api/base.js";
 import Seo from "../../lib/seo.jsx";
-import { Alert, PasswordInput, PasswordStrength, emailRule, passwordRule, safeNext } from "../checkout/fields.jsx";
+import { Alert, PasswordInput, PasswordStrength, emailRule, passwordRule } from "../../components/ui/fields.jsx";
+import { nextQuery } from "../../routes/roles.js";
 import { useState } from "react";
 
 const schema = z
@@ -26,7 +27,7 @@ const FIELDS = ["fullName", "email", "phone", "password"];
 
 export default function SignUp() {
   const [params] = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const qs = nextQuery(params.get("next"));
   const navigate = useNavigate();
   const [signup] = useSignupMutation();
   const [formError, setFormError] = useState(null);
@@ -48,7 +49,7 @@ export default function SignUp() {
     try {
       const r = await signup({ fullName, email, phone, password, marketingOptIn }).unwrap();
       toast.success(r?.message || "We sent a 6-digit code to your email");
-      navigate(`/verify-email?email=${encodeURIComponent(email)}${next !== "/" ? `&next=${encodeURIComponent(next)}` : ""}`, { state: { sent: true } });
+      navigate(`/verify-email${qs ? `${qs}&` : "?"}email=${encodeURIComponent(email)}`, { state: { sent: true } });
     } catch (err) {
       const code = err?.data?.error?.code;
       if (code === "EMAIL_TAKEN") {
@@ -63,8 +64,6 @@ export default function SignUp() {
     }
   });
 
-  const qs = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
-
   return (
     <div className="mx-auto flex max-w-7xl justify-center px-4 py-10 sm:py-16">
       <Seo title="Create account" noindex />
@@ -75,7 +74,7 @@ export default function SignUp() {
 
           {formError?.taken && (
             <Alert className="mt-5" tone="amber" title="You already have an account">
-              <Link to={`/sign-in?email=${encodeURIComponent(formError.email)}${next !== "/" ? `&next=${encodeURIComponent(next)}` : ""}`} className="font-medium underline">
+              <Link to={`/sign-in?email=${encodeURIComponent(formError.email)}${qs.replace("?", "&")}`} className="font-medium underline">
                 Sign in instead
               </Link>{" "}
               or{" "}

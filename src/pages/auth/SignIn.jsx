@@ -10,7 +10,8 @@ import { useConfigQuery, useLoginMutation } from "../../api/auth.js";
 import { API_ORIGIN, errMsg, fieldErrors } from "../../api/base.js";
 import { guestCartPayload, guestClear } from "../../features/guestCart.js";
 import Seo from "../../lib/seo.jsx";
-import { Alert, PasswordInput, emailRule, safeNext } from "../checkout/fields.jsx";
+import { Alert, PasswordInput, emailRule } from "../../components/ui/fields.jsx";
+import { afterSignIn, nextQuery } from "../../routes/roles.js";
 
 const schema = z.object({
   email: emailRule,
@@ -39,7 +40,8 @@ function GoogleIcon() {
 
 export default function SignIn() {
   const [params] = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const next = params.get("next");
+  const qs = nextQuery(next);
   const oauthError = params.get("error");
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -61,12 +63,12 @@ export default function SignIn() {
       const user = await login({ email, password, ...(guestItems.length && { guestCart: guestCartPayload(guestItems) }) }).unwrap();
       if (guestItems.length) dispatch(guestClear());
       toast.success(`Welcome back${user?.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}!`);
-      navigate(next, { replace: true });
+      navigate(afterSignIn(user, next), { replace: true });
     } catch (err) {
       const code = err?.data?.error?.code;
       if (code === "EMAIL_NOT_VERIFIED") {
         toast.info(errMsg(err));
-        navigate(`/verify-email?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`, { state: { sent: true } });
+        navigate(`/verify-email${qs ? `${qs}&` : "?"}email=${encodeURIComponent(email)}`, { state: { sent: true } });
         return;
       }
       if (code === "ACCOUNT_LOCKED") {
@@ -84,8 +86,6 @@ export default function SignIn() {
       setFormError({ text: errMsg(err) });
     }
   });
-
-  const qs = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
     <div className="mx-auto flex max-w-7xl justify-center px-4 py-10 sm:py-16">

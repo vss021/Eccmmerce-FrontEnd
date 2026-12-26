@@ -28,7 +28,7 @@ import Seo from "../../lib/seo.jsx";
 import { AddressLines } from "../checkout/AddressForm.jsx";
 import { PriceSummary } from "../checkout/CartParts.jsx";
 import { usePayment } from "../checkout/payment.jsx";
-import { Alert } from "../checkout/fields.jsx";
+import { Alert } from "../../components/ui/fields.jsx";
 
 const CANCELLABLE = ["pending", "confirmed", "packed"];
 const REVIEWABLE = ["delivered", "return_requested", "returned", "refunded"];

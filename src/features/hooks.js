@@ -4,19 +4,21 @@ import { toast } from "react-toastify";
 import { useMeQuery } from "../api/auth.js";
 import { useAddToCartMutation, useCartQuery, useToggleWishlistMutation, useWishlistIdsQuery } from "../api/shop.js";
 import { errMsg } from "../api/base.js";
+import { ROLES, hasRole } from "../routes/roles.js";
 import { guestAdd } from "./guestCart.js";
 import { useNavigate, useLocation } from "react-router-dom";
 
 /** Current user (null for guests). `ready` is false until the first /auth/me resolves. */
 export function useAuth() {
-  const { data, isLoading, isFetching, isUninitialized } = useMeQuery();
-  const user = data ?? null;
+  const { data, error, isLoading, isFetching, isUninitialized } = useMeQuery();
+  // RTK Query keeps the last good `data` after a failed refetch, so a 401 has to clear the user here.
+  const user = error?.status === 401 ? null : (data ?? null);
   return {
     user,
     ready: !isLoading && !isUninitialized,
     refreshing: isFetching,
-    isAdmin: user?.role === "admin",
-    isSeller: user?.role === "seller" || user?.role === "admin",
+    isAdmin: hasRole(user, ROLES.ADMIN),
+    isSeller: hasRole(user, ROLES.SELLER),
   };
 }
 

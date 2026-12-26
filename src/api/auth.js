@@ -17,6 +17,8 @@ export const authApi = baseApi.injectEndpoints({
       query: () => "/auth/me",
       transformResponse: (r) => r.data.user,
       providesTags: ["Me"],
+      // Also covers Google sign-in, which comes back as a plain redirect.
+      onQueryStarted: (_arg, { queryFulfilled }) => queryFulfilled.then(session.mark, () => {}),
     }),
     signup: b.mutation({ query: (body) => ({ url: "/auth/signup", method: "POST", body }) }),
     sendOtp: b.mutation({ query: (body) => ({ url: "/auth/otp/send", method: "POST", body }) }),

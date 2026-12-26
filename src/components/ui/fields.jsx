@@ -1,11 +1,8 @@
-/**
- * Small form helpers used by my auth, checkout and account pages.
- * (Candidates for components/ui — kept here because that file is shared foundation.)
- */
+/** Form pieces shared by the auth, checkout and account pages. */
 import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { z } from "zod";
-import { Input } from "../../components/ui/index.jsx";
+import { Input } from "./index.jsx";
 
 /** Password input with a show/hide toggle. Accepts the Field render-prop a11y props + register(). */
 export function PasswordInput({ ref, className, ...props }) {
@@ -35,13 +32,6 @@ export const passwordRule = z
   .regex(/\d/, "Password must contain a number");
 
 export const emailRule = z.string().trim().min(1, "Enter your email address").max(254).email("Enter a valid email address");
-
-/** Only allow same-origin relative redirects (blocks //evil.com and javascript: style values). */
-export function safeNext(raw, fallback = "/") {
-  if (!raw || typeof raw !== "string") return fallback;
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return fallback;
-  return raw;
-}
 
 /** Visual password strength hint (0-4). */
 export function passwordScore(pw = "") {

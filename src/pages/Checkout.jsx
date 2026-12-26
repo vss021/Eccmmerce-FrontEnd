@@ -15,7 +15,7 @@ import Seo from "../lib/seo.jsx";
 import AddressForm, { AddressLines } from "./checkout/AddressForm.jsx";
 import { CouponBox, PriceSummary } from "./checkout/CartParts.jsx";
 import { usePayment } from "./checkout/payment.jsx";
-import { Alert } from "./checkout/fields.jsx";
+import { Alert } from "../components/ui/fields.jsx";
 
 const schema = z
   .object({

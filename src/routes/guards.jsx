@@ -1,34 +1,28 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { useAuth } from "../features/hooks.js";
 import { PageLoader } from "../components/ui/index.jsx";
+import { afterSignIn, hasRole, nextQuery } from "./roles.js";
 
-/** Redirects guests to /sign-in?next=<current path>. */
+/** Must be signed in. Guests go to /sign-in?next=<current page>. */
 export function RequireAuth({ children }) {
   const { user, ready } = useAuth();
-  const location = useLocation();
+  const { pathname, search } = useLocation();
   if (!ready) return <PageLoader />;
-  if (!user) return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  if (!user) return <Navigate to={`/sign-in${nextQuery(pathname + search)}`} replace />;
   return children ?? <Outlet />;
 }
 
-/** Requires one of the roles (admins always pass). */
-export function RequireRole({ roles, children }) {
-  const { user, ready } = useAuth();
-  const location = useLocation();
-  if (!ready) return <PageLoader />;
-  if (!user) return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname)}`} replace />;
-  if (user.role !== "admin" && !roles.includes(user.role)) return <Navigate to="/forbidden" replace />;
-  return children ?? <Outlet />;
+/** Must be signed in with this role (admins always pass). Others go to /forbidden. */
+export function RequireRole({ role, children }) {
+  const { user } = useAuth();
+  return <RequireAuth>{hasRole(user, role) ? children : <Navigate to="/forbidden" replace />}</RequireAuth>;
 }
 
-/** Only same-origin relative paths are allowed as post-login redirects (prevents open redirects). */
-export const safeNext = (next) => (typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/");
-
-/** For sign-in / sign-up pages: bounce signed-in users to ?next or home. */
+/** Sign-in / sign-up pages: people who are already signed in are sent on. */
 export function GuestOnly({ children }) {
   const { user, ready } = useAuth();
-  const params = new URLSearchParams(useLocation().search);
+  const [params] = useSearchParams();
   if (!ready) return <PageLoader />;
-  if (user) return <Navigate to={safeNext(params.get("next"))} replace />;
+  if (user) return <Navigate to={afterSignIn(user, params.get("next"))} replace />;
   return children ?? <Outlet />;
 }

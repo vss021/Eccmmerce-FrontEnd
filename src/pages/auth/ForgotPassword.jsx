@@ -9,7 +9,7 @@ import { Button, Field, Input } from "../../components/ui/index.jsx";
 import { useForgotPasswordMutation } from "../../api/auth.js";
 import { errMsg, fieldErrors } from "../../api/base.js";
 import Seo from "../../lib/seo.jsx";
-import { emailRule } from "../checkout/fields.jsx";
+import { emailRule } from "../../components/ui/fields.jsx";
 
 const schema = z.object({ email: emailRule });
 const GENERIC = "If an account exists for that email, a reset link is on its way. The link is valid for 30 minutes.";

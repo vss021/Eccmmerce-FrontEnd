@@ -3,6 +3,8 @@
 React storefront, seller hub and admin console for the ShopSphere marketplace.
 React 19 · React Router 7 · Redux Toolkit + RTK Query · Tailwind CSS 4 · Vite 8 · PWA.
 
+**New here? Read [docs/](docs/README.md)**: how the app fits together, login and roles, and fixing login problems.
+
 ## Quick start
 
 ```bash
@@ -11,7 +13,7 @@ npm install
 npm run dev            # http://localhost:5173, proxies /api to VITE_PROXY_TARGET (default http://localhost:4000)
 ```
 
-The API must be running (see `../back-end`). Seeded logins use the password `Passw0rd!`: `buyer@`, `seller@` and `admin@shopsphere.dev`.
+The API must be running (see `../back-end`), and `VITE_PROXY_TARGET` must match its `PORT`. Seeded logins use the password `Passw0rd!`: `buyer@`, `seller@` and `admin@shopsphere.dev`.
 
 | Script | |
 |---|---|
@@ -29,7 +31,7 @@ src/
   features/     guest cart slice, hooks (useAuth, useAddToCart, useWishlist, useCartCount)
   components/   ui kit, layout (storefront shell, dashboard shell), product cards, charts, assistant
   pages/        storefront, auth, account/*, seller/*, admin/*, static policy pages
-  routes/       guards (RequireAuth, RequireRole, GuestOnly with safe ?next)
+  routes/       storefront, seller and admin routes; guards; roles.js (every role rule)
   lib/          formatting (money is always integer paise), SEO (<Seo/> + JSON-LD)
   i18n/         English / Hindi UI strings
 ```

@@ -11,7 +11,8 @@ import { useSendOtpMutation, useVerifyOtpMutation } from "../../api/auth.js";
 import { errMsg, fieldErrors } from "../../api/base.js";
 import { guestCartPayload, guestClear } from "../../features/guestCart.js";
 import Seo from "../../lib/seo.jsx";
-import { Alert, emailRule, safeNext } from "../checkout/fields.jsx";
+import { Alert, emailRule } from "../../components/ui/fields.jsx";
+import { afterSignIn, nextQuery } from "../../routes/roles.js";
 
 const COOLDOWN = 60;
 
@@ -26,7 +27,7 @@ const schema = z.object({
 export default function VerifyEmail() {
   const [params] = useSearchParams();
   const location = useLocation();
-  const next = safeNext(params.get("next"));
+  const next = params.get("next");
   const initialEmail = params.get("email") || "";
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -55,10 +56,10 @@ export default function VerifyEmail() {
   const onSubmit = handleSubmit(async ({ email, code }) => {
     setNotice(null);
     try {
-      await verify({ email, code, ...(guestItems.length && { guestCart: guestCartPayload(guestItems) }) }).unwrap();
+      const user = await verify({ email, code, ...(guestItems.length && { guestCart: guestCartPayload(guestItems) }) }).unwrap();
       if (guestItems.length) dispatch(guestClear());
       toast.success("Email verified. Welcome to ShopSphere!");
-      navigate(next, { replace: true });
+      navigate(afterSignIn(user, next), { replace: true });
     } catch (err) {
       const c = err?.data?.error?.code;
       if (c === "OTP_EXPIRED" || c === "OTP_LOCKED") {
@@ -161,7 +162,7 @@ export default function VerifyEmail() {
           )}
         </div>
         <p className="mt-4 text-center text-sm">
-          <Link to={`/sign-in${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="text-gray-500 hover:text-gray-800">
+          <Link to={`/sign-in${nextQuery(next)}`} className="text-gray-500 hover:text-gray-800">
             Back to sign in
           </Link>
         </p>
