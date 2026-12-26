@@ -1,12 +1,40 @@
-# React + Vite
+# E-commerce front end
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The storefront for an online shop, built with React and Tailwind CSS. **Work in progress:** the pages are designed, but they show sample data and aren't connected to the API yet.
 
-Currently, two official plugins are available:
+Planned API: [Ecommerce-Back-End](https://github.com/vss021/Ecommerce-Back-End)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What's here
 
-## Expanding the ESLint configuration
+- Home page with a hero banner, category carousel, product cards and product sliders
+- Header with search bar, country picker and dropdown navigation
+- Sign-in and sign-up forms with a show/hide password button (layout only, they don't submit)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Built with
+
+React, Vite, Tailwind CSS 4, React Router, React Slick, React Icons
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+## Structure
+
+```
+src/
+  Pages/           Home, sign-in, sign-up, footer
+  Pages/homePage/  Sections of the home page
+  componnets/      Header, navigation bar, country picker, dropdown
+  data/            Sample categories, products and country names
+```
+
+## Next steps
+
+- Load products and categories from the API
+- Connect sign-in and sign-up
+- Add product details, cart and checkout pages
